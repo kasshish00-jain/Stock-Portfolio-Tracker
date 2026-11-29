@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stock Portfolio Tracker</title>
+<style>
+:root{
+  --bg:#eef3f1;--panel:#fbfdfc;--ink:#14262b;--muted:#5d7176;--line:#d3dfdc;
+  --accent:#0f6b6b;--accent-ink:#ffffff;--danger:#b3372f;
+  --c1:#0f6b6b;--c2:#c99a2e;--c3:#3d6fb6;--c4:#b3562f;--c5:#7a5aa6;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1a1d;--panel:#14262a;--ink:#e6f0ee;--muted:#93aaae;--line:#264146;
+    --accent:#3fb5a8;--accent-ink:#06201d;--danger:#ef7d73;
+    --c1:#3fb5a8;--c2:#e0b64d;--c3:#6a9ae0;--c4:#e0865c;--c5:#a98ad6;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1a1d;--panel:#14262a;--ink:#e6f0ee;--muted:#93aaae;--line:#264146;
+  --accent:#3fb5a8;--accent-ink:#06201d;--danger:#ef7d73;
+  --c1:#3fb5a8;--c2:#e0b64d;--c3:#6a9ae0;--c4:#e0865c;--c5:#a98ad6;color-scheme:dark;
+}
+html{
+  scroll-padding-top:env(safe-area-inset-top,0px)
+}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
+}
+main{
+  max-width:980px;
+  margin:0 auto;
+  padding:28px 18px 56px
+}
+h1{
+  font:600 clamp(1.4rem,3vw,1.8rem)/1.2 Georgia,"Times New Roman",serif;
+  margin:0 0 4px
+}
+.sub{
+  color:var(--muted);margin:0 0 24px
+}
+.hero{
+  display:grid;grid-template-columns:1fr auto;
+  gap:24px;align-items:center;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;padding:24px
+}
+.total-label{
+  color:var(--muted);font-size:.95rem
+}
+.total{
+  font:600 clamp(2.4rem,9vw,4rem)/1.05 Georgia,"Times New Roman",serif;
+  letter-spacing:-.02em;margin:2px 0 6px;font-variant-numeric:tabular-nums
+}
+.meta{
+  color:var(--muted);font-size:.95rem
+}
+.donut{
+  width:170px;height:170px
+}
+.donut text{
+  fill:var(--muted);font-size:11px;
+  font-family:system-ui,sans-serif
+}
+.grid{
+  display:grid;grid-template-columns:320px 1fr;
+  gap:18px;margin-top:18px;align-items:start
+}
+.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:18px}
+h2{
+  font-size:1.05rem;
+  margin:0 0 12px
+}
+label{
+  display:block;
+  font-size:.9rem;
+  color:var(--muted);
+  margin:10px 0 4px
+}
+select,input,button,textarea{
+  font:inherit;
+  color:var(--ink)
+}
+select,input{
+  width:100%;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:var(--bg)
+}
+:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px
+}
+button{
+  cursor:pointer;
+  border:1px solid var(--line);
+  background:transparent;
+  border-radius:6px;
+  padding:9px 14px
+}
+button.primary{
+  background:var(--accent);
+  color:var(--accent-ink);
+  border-color:var(--accent);
+  width:100%;margin-top:14px;
+  font-weight:600
+}
+.err{
+   color:var(--danger);
+   min-height:1.3em;font-size:.9rem;margin:8px 0 0
+}
+.tablewrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-variant-numeric:tabular-nums
+}
+th,td{
+  text-align:right;
+  padding:10px 8px;border-bottom:1px solid var(--line);
+  white-space:nowrap
+}
+th:first-child,td:first-child{
+  text-align:left
+}
+th{
+  font-weight:600;color:var(--muted);font-size:.9rem
+}
+td:first-child{
+  font-weight:600
+}
+.dot{
+  display:inline-block;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  margin-right:8px
+}
+.rm{
+  padding:4px 9px;
+  color:var(--danger);border-color:transparent
+}
+.empty{
+  color:var(--muted);padding:22px 0;text-align:center
+}
+.prices{
+  display:flex;
+  flex-wrap:wrap;gap:8px;margin-top:14px
+}
+.chip{
+  border:1px solid var(--line);border-radius:999px;
+  padding:3px 10px;font-size:.85rem;color:var(--muted)
+}
+.tabs{
+  display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap
+}
+.tabs button[aria-pressed="true"]{
+  background:var(--accent);color:var(--accent-ink);border-color:var(--accent)
+}
+textarea{
+  width:100%;min-height:150px;padding:10px;
+  border:1px solid var(--line);border-radius:6px;
+  background:var(--bg);font:.85rem/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical
+}
+.row{
+  display:flex;gap:8px;align-items:center;
+  margin-top:10px;flex-wrap:wrap
+}
+.note{
+  color:var(--muted);
+  font-size:.9rem
+}
+.stack{
+  display:grid;gap:18px
+}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr}.donut{margin:0 auto}
+  .grid{grid-template-columns:1fr}
+}
+
+/* Swap Export Report and Your Holdings */
+
+.grid {
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 1.5fr);
+  grid-template-areas:
+    "add export"
+    "holdings holdings";
+  align-items: start;
+  gap: 18px;
+}
+
+.grid > .panel {
+  grid-area: add;
+}
+
+.stack {
+  display: contents;
+}
+
+.stack > .panel:first-child {
+  grid-area: holdings;
+}
+
+.stack > .panel:last-child {
+  grid-area: export;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.stack > .panel:last-child textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 130px;
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "add"
+      "export"
+      "holdings";
+  }
+}
+
+/* Make both top panels equal in height */
+
+.grid {
+  align-items: stretch;
+}
+
+/* Stretch the Export Report panel */
+.stack > .panel:last-child {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* Expand the report preview */
+.stack > .panel:last-child textarea {
+  flex: 1;
+  min-height: 190px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+/* Keep report buttons together */
+.stack > .panel:last-child button {
+  flex-shrink: 0;
+}
+
+</style>
+</head>
+<body>
+<main>
+  <h1>Stock portfolio tracker</h1>
+  <p class="sub">Add the stocks you hold and see what your investment is worth at today’s set prices.</p>
+
+  <section class="hero" aria-live="polite">
+    <div>
+      <div class="total-label">Total investment</div>
+      <div class="total" id="total">$0.00</div>
+      <div class="meta" id="meta">No stocks added yet</div>
+    </div>
+    <svg class="donut" id="donut" viewBox="0 0 120 120" role="img" aria-label="Share of each stock in the portfolio"></svg>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Add a stock</h2>
+      <label for="stock">Stock</label>
+      <select id="stock"></select>
+      <label for="qty">Quantity</label>
+      <input id="qty" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 10">
+      <div class="err" id="err" role="alert"></div>
+      <button class="primary" id="add" type="button">Add to portfolio</button>
+      <div class="prices" id="prices"></div>
+    </section>
+
+    <div class="stack">
+      <section class="panel">
+        <h2>Your holdings</h2>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Stock</th><th>Qty</th><th>Price</th><th>Value</th><th><span class="sr" style="position:absolute;left:-9999px">Remove</span></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty">Pick a stock and a quantity to get started.</div>
+        <div class="row"><button type="button" id="clear">Clear all</button></div>
+      </section>
+
+      <section class="panel">
+        <h2>Export report</h2>
+        <div class="tabs">
+          <button type="button" id="tcsv" aria-pressed="true">CSV</button>
+          <button type="button" id="ttxt" aria-pressed="false">Text</button>
+        </div>
+        <textarea id="out" readonly aria-label="Report text"></textarea>
+        <div class="row">
+          <button type="button" id="copy">Copy report</button>
+          <span class="note" id="copied"></span>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+
+const COLORS = [
+  'var(--c1)', 'var(--c2)', 'var(--c3)',
+  'var(--c4)', 'var(--c5)'
+];
+
+let PRICES = {};
+let holdings = [];
+let fmt = 'csv';
+
+const $ = id => document.getElementById(id);
+
+const money = n =>
+  '$' + Number(n).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Something went wrong.');
+  }
+
+  return data;
+}
+
+async function loadData() {
+  try {
+    PRICES = await api('/api/stocks');
+
+    $('stock').innerHTML = Object.keys(PRICES)
+      .map(s => `<option value="${s}">${s} — ${money(PRICES[s])}</option>`)
+      .join('');
+
+    $('prices').innerHTML = Object.keys(PRICES)
+      .map(s => `<span class="chip">${s} ${money(PRICES[s])}</span>`)
+      .join('');
+
+    const data = await api('/api/portfolio');
+    holdings = data.holdings;
+
+    update();
+  } catch (error) {
+    $('err').textContent = error.message;
+  }
+}
+
+function report() {
+  const total = holdings.reduce(
+    (sum, h) => sum + h.quantity * PRICES[h.stock], 0
+  );
+
+  if (fmt === 'csv') {
+    const lines = ['Stock,Quantity,Price,Value'];
+
+    holdings.forEach(h => {
+      lines.push(
+        `${h.stock},${h.quantity},${PRICES[h.stock]},${h.quantity * PRICES[h.stock]}`
+      );
+    });
+
+    lines.push(`TOTAL,,,${total}`);
+    return lines.join('\n');
+  }
+
+  const lines = [
+    'Portfolio Report',
+    '----------------------------------------'
+  ];
+
+  holdings.forEach(h => {
+    lines.push(
+      `${h.stock}: ${h.quantity} x $${PRICES[h.stock]} = ${money(h.quantity * PRICES[h.stock])}`
+    );
+  });
+
+  lines.push(
+    '----------------------------------------',
+    `Total Investment: ${money(total)}`
+  );
+
+  return lines.join('\n');
+}
+
+function donut(total) {
+  const svg = $('donut');
+
+  if (!total) {
+    svg.innerHTML =
+      '<circle cx="60" cy="60" r="42" fill="none" stroke="var(--line)" stroke-width="16"/><text x="60" y="64" text-anchor="middle">No data</text>';
+    return;
+  }
+
+  const C = 2 * Math.PI * 42;
+  let offset = 0;
+  let output = '';
+
+  holdings.forEach(h => {
+    const value = h.quantity * PRICES[h.stock];
+    const part = value / total * C;
+    const colorIndex = Object.keys(PRICES).indexOf(h.stock) % 5;
+
+    output += `<circle cx="60" cy="60" r="42"
+      fill="none"
+      stroke="${COLORS[colorIndex]}"
+      stroke-width="16"
+      stroke-dasharray="${part} ${C - part}"
+      stroke-dashoffset="${-offset}"
+      transform="rotate(-90 60 60)"/>`;
+
+    offset += part;
+  });
+
+  svg.innerHTML = output;
+}
+
+function update() {
+  const total = holdings.reduce(
+    (sum, h) => sum + h.quantity * PRICES[h.stock], 0
+  );
+
+  const shares = holdings.reduce(
+    (sum, h) => sum + h.quantity, 0
+  );
+
+  $('total').textContent = money(total);
+
+  $('meta').textContent = holdings.length
+    ? `${holdings.length} stock${holdings.length > 1 ? 's' : ''}, ${shares} share${shares > 1 ? 's' : ''}`
+    : 'No stocks added yet';
+
+  $('empty').style.display = holdings.length ? 'none' : 'block';
+  $('clear').style.display = holdings.length ? '' : 'none';
+
+  $('rows').innerHTML = holdings.map(h => {
+    const colorIndex = Object.keys(PRICES).indexOf(h.stock) % 5;
+    const value = h.quantity * PRICES[h.stock];
+    const percentage = Math.round(value / total * 100);
+
+    return `<tr>
+      <td>
+        <span class="dot" style="background:${COLORS[colorIndex]}"></span>
+        ${h.stock} <span class="note">${percentage}%</span>
+      </td>
+      <td>${h.quantity}</td>
+      <td>${money(PRICES[h.stock])}</td>
+      <td>${money(value)}</td>
+      <td>
+        <button class="rm" type="button"
+          data-stock="${h.stock}"
+          aria-label="Remove ${h.stock}">
+          Remove
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  donut(total);
+
+  $('out').value = holdings.length
+    ? report()
+    : 'Add a stock to see your report here.';
+}
+
+async function add() {
+  const stock = $('stock').value;
+  const raw = $('qty').value.trim();
+  const quantity = Number(raw);
+
+  if (!raw || !Number.isInteger(quantity) || quantity <= 0) {
+    $('err').textContent = 'Enter a whole number greater than 0.';
+    return;
+  }
+
+  try {
+    $('err').textContent = '';
+
+    const data = await api('/api/portfolio', {
+      method: 'POST',
+      body: JSON.stringify({ stock, quantity })
+    });
+
+    holdings = data.holdings;
+    $('qty').value = '';
+    update();
+  } catch (error) {
+    $('err').textContent = error.message;
+  }
+}
+
+$('add').addEventListener('click', add);
+
+$('qty').addEventListener('keydown', event => {
+  if (event.key === 'Enter') add();
+});
+
+$('rows').addEventListener('click', async event => {
+  const button = event.target.closest('.rm');
+
+  if (!button) return;
+
+  try {
+    const stock = button.dataset.stock;
+
+    await api(`/api/portfolio/${encodeURIComponent(stock)}`, {
+      method: 'DELETE'
+    });
+
+    const data = await api('/api/portfolio');
+    holdings = data.holdings;
+    update();
+  } catch (error) {
+    $('err').textContent = error.message;
+  }
+});
+
+$('clear').addEventListener('click', async () => {
+  try {
+    await api('/api/portfolio/clear', {
+      method: 'DELETE'
+    });
+
+    holdings = [];
+    update();
+  } catch (error) {
+    $('err').textContent = error.message;
+  }
+});
+
+function setFmt(format) {
+  fmt = format;
+
+  $('tcsv').setAttribute('aria-pressed', format === 'csv');
+  $('ttxt').setAttribute('aria-pressed', format === 'txt');
+
+  update();
+}
+
+$('tcsv').addEventListener('click', () => setFmt('csv'));
+$('ttxt').addEventListener('click', () => setFmt('txt'));
+
+$('copy').addEventListener('click', async () => {
+  const textarea = $('out');
+
+  try {
+    await navigator.clipboard.writeText(textarea.value);
+  } catch (error) {
+    textarea.select();
+    document.execCommand('copy');
+  }
+
+  $('copied').textContent = 'Report copied';
+
+  setTimeout(() => {
+    $('copied').textContent = '';
+  }, 2000);
+});
+
+// Add Python-generated report download buttons
+const exportRow = $('copy').parentElement;
+
+['csv', 'txt'].forEach(format => {
+  const button = document.createElement('button');
+
+  button.type = 'button';
+  button.textContent = `Download ${format.toUpperCase()}`;
+
+  button.addEventListener('click', () => {
+    window.location.href = `/api/export/${format}`;
+  });
+
+  exportRow.appendChild(button);
+});
+
+// Load portfolio data from Python
+loadData();
+
+</script>
+</body>
+</html>

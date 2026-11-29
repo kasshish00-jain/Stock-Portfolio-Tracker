@@ -1,0 +1,22 @@
+[
+    {
+        "stock": "AAPL",
+        "quantity": 10
+    },
+    {
+        "stock": "AMZN",
+        "quantity": 5
+    },
+    {
+        "stock": "MSFT",
+        "quantity": 12
+    },
+    {
+        "stock": "TSLA",
+        "quantity": 7
+    },
+    {
+        "stock": "GOOGL",
+        "quantity": 22
+    }
+]
