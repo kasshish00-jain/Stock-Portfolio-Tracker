@@ -68,6 +68,10 @@ The project aims to make stock portfolio management easier by providing a conven
 - Stock market analytics
 - Investment insights
 
+## Internship
+
+This project was developed as part of my internship at **CodeAlpha**, providing an opportunity to apply Python programming and web development skills to a practical project.
+
 ## 👩‍💻 Author
 
 **Kasshish Jain**
